@@ -2,7 +2,7 @@
 
 <img src="src/Assets/JesseInTheLabLogo.png" alt="Antigravity Control Center — Jesse In The Lab" width="140" />
 
-# ⚡ Antigravity Control Center — WinUI 3 Native AOT Starter (v1.0.0)
+# ⚡ Antigravity Control Center — WinUI 3 Native AOT Starter (v1.0.1)
 
 **Hardened Native AOT WinUI 3 • `127.0.0.1` Local AI & Dev Service Monitor • `x:Load` Zero-Allocation Diagnostics • Automated `WinApp CLI` UIA & ETW Verification**
 
@@ -28,7 +28,7 @@ A production-hardened **Windows 11 WinUI 3 + .NET 10 Native AOT** desktop applic
 
 ## ⚡ Why WinUI3Starter Instead of a Blank WinUI 3 Template?
 
-| Capability | Blank WinUI 3 Template | ⚡ WinUI3Starter (v1.0.0) |
+| Capability | Blank WinUI 3 Template | ⚡ WinUI3Starter (v1.0.1) |
 | :--- | :---: | :---: |
 | **Native AOT & Trim Hygiene** | Manual setup, `{Binding}` pitfalls | **`PublishAot=true` + `TreatWarningsAsErrors`**, 100% `{x:Bind}` + `WorkstationJsonContext` source-gen JSON |
 | **Deferred Memory Allocation** | `Visibility="Collapsed"` allocates upfront | **`x:Load` Deferred Subtrees** for Runtime Diagnostics & Help views (`0` peer allocations until opened) |

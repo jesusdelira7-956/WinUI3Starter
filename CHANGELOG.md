@@ -4,6 +4,16 @@ All notable changes to **WinUI3Starter — Antigravity Control Center** will be 
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.1] - 2026-11-27
+
+### Added
+- **Emerald-Green Active Status Pills (`StatusBrushHelper`):** Highlights `Online` and `Online (TCP)` service badges in green (`#4ADE80` text/rim over translucent emerald fill) while preserving zero-allocation `[ThreadStatic]` brush caching and `{x:Bind}`.
+- **Automated GitHub Release Packaging (`ci-winui.yml`):** Automatically packages `WinUI3Starter-win-x64-aot.zip` and `SHA256SUMS.txt` and publishes a GitHub Release on `v*` tag pushes.
+
+### Fixed
+- **CsWinRT1032 Native AOT Compatibility:** Replaced compiler-synthesized collection expressions in `LocalServiceProbe.GetCanonicalEndpoints()` and `NativeWindowBridge.UpdateDragRectangles()` with concrete arrays for clean CI builds.
+- **GitHub Actions Node 24 Readiness:** Upgraded `actions/checkout` to `@v6` and `actions/setup-dotnet` to `@v5`.
+
 ## [1.0.0] - 2026-11-27
 
 ### Added
