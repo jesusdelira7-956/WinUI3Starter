@@ -1,0 +1,26 @@
+# Changelog
+
+All notable changes to **WinUI3Starter — Antigravity Control Center** will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [1.0.0] - 2026-11-27
+
+### Added
+- **Native AOT WinUI 3 Control Center (`net10.0-windows10.0.26100.0`, `win-x64`):**
+  - Full `PublishAot=true`, `CsWinRTAotOptimizerEnabled=true`, `EnableTrimAnalyzer=true`, and `TreatWarningsAsErrors=true` configuration.
+  - Zero-reflection `System.Text.Json` source generation (`WorkstationJsonContext`) for JSON diagnostic snapshot exports.
+  - Explicit `ObservableObject.SetProperty` + `IAsyncRelayCommand` MVVM layer (`ControlCenterViewModel`, `ServiceNodeViewModel`).
+- **Loopback Service Health & Host Telemetry (`LocalServiceProbe`):**
+  - Monitors 8 standard local AI & developer loopback (`127.0.0.1`) endpoints (`:11434` Ollama, `:1234` LM Studio, `:8080` Open WebUI, `:8188` ComfyUI, `:8000` Local API, `:5173` Vite, `:3000` Node/Next.js, `:5432` PostgreSQL).
+  - Enforces `150ms` TCP connect + `250ms` HTTP probe timeouts to avoid SYN retry stalls on closed local ports.
+  - Samples host RAM cleanly via AOT-safe `[LibraryImport]` `GlobalMemoryStatusEx`.
+- **Hardened Windowing, Lifecycle & Single-Instance Guard:**
+  - `NativeWindowBridge`: DPI-scaled `WM_GETMINMAXINFO` bounds, `WM_DPICHANGED` drag-rectangle recalculation (clearing stale drag rects when collapsed), titlebar theme synchronization, and deterministic initial keyboard focus.
+  - `Program.cs`: Single-instance activation via `AppInstance.FindOrRegisterForKey` restoring and focusing the active window on duplicate launches.
+  - Minimized/hidden polling throttle (`DispatcherQueueTimer` + `Window.VisibilityChanged` + `AppWindow.Changed`) pausing probes when minimized or hidden.
+  - `CrashAndLifecycleGuard`: Unhandled exception logging and `HasPackageIdentity` detection.
+- **Midnight Glass UI, Custom Icon & Interactive Help:**
+  - Midnight-navy glass UI with cyan-to-indigo accents, custom circular brand logo, Fluent `.ico`/MSIX assets, `x:Load` deferred **Runtime Diagnostics** drawer, and `x:Load` **How to Use** guide.
+- **Autonomous Verification Suite (`tasks.ps1` & `scripts/verify-winui.ps1`):**
+  - Automated `lint`, `build`, `publish`, and `WinApp CLI` UI Automation + ETW performance verification gates (`winapp ui invoke`, `set-value`, `search`, `screenshot`, `perf analyze`).

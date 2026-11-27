@@ -1,0 +1,16 @@
+# Build outputs & IDE caches
+bin/
+obj/
+.vs/
+.vscode/
+AppPackages/
+BundleArtifacts/
+*.user
+*.suo
+*.msix
+*.msixbundle
+*.appxupload
+
+# Verification & ETW trace artifacts
+artifacts/
+*.etl

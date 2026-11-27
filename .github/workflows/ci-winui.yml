@@ -1,0 +1,36 @@
+name: WinUI 3 Native AOT CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-and-publish:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Run static XAML/C# guardrail lint
+        shell: pwsh
+        run: pwsh -File ./tasks.ps1 lint
+
+      - name: Restore NuGet packages (win-x64)
+        shell: pwsh
+        run: dotnet restore .\src\WinUI3Starter.csproj -r win-x64
+
+      - name: Build Release (win-x64) with AOT & Trim analyzers
+        shell: pwsh
+        run: pwsh -File ./tasks.ps1 build
+
+      - name: Publish Native AOT binary (win-x64)
+        shell: pwsh
+        run: pwsh -File ./tasks.ps1 publish

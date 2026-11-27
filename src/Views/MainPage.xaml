@@ -1,0 +1,619 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="WinUI3Starter.Views.MainPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:vm="using:WinUI3Starter.ViewModels">
+
+    <Page.Resources>
+        <LinearGradientBrush x:Key="AgBackdropVignetteBrush" StartPoint="0.5,0" EndPoint="0.5,1">
+            <GradientStop Offset="0.0" Color="#DD070B16" />
+            <GradientStop Offset="0.5" Color="#BA0D1428" />
+            <GradientStop Offset="1.0" Color="#E8070B16" />
+        </LinearGradientBrush>
+
+        <SolidColorBrush x:Key="AgTitleBarGlassBrush" Color="#CC0A1020" />
+        <SolidColorBrush x:Key="AgTitleBarDividerBrush" Color="#3300D4FF" />
+
+        <LinearGradientBrush x:Key="AgCardSurfaceBrush" StartPoint="0.5,0" EndPoint="0.5,1">
+            <GradientStop Offset="0.0" Color="#D9111A30" />
+            <GradientStop Offset="1.0" Color="#E60A1020" />
+        </LinearGradientBrush>
+
+        <LinearGradientBrush x:Key="AgCardBorderBrush" StartPoint="0.5,0" EndPoint="0.5,1">
+            <GradientStop Offset="0.0" Color="#557DD3FC" />
+            <GradientStop Offset="1.0" Color="#336366F1" />
+        </LinearGradientBrush>
+
+        <LinearGradientBrush x:Key="AgAccentGradientBrush" StartPoint="0,0.5" EndPoint="1,0.5">
+            <GradientStop Offset="0.0" Color="#00D4FF" />
+            <GradientStop Offset="1.0" Color="#6366F1" />
+        </LinearGradientBrush>
+
+        <SolidColorBrush x:Key="AgCyanTextBrush" Color="#38E4FF" />
+        <SolidColorBrush x:Key="AgIndigoTextBrush" Color="#A5B4FC" />
+        <SolidColorBrush x:Key="AgMutedTextBrush" Color="#94A3B8" />
+        <SolidColorBrush x:Key="AgPortBadgeFillBrush" Color="#2400D4FF" />
+        <SolidColorBrush x:Key="AgPortBadgeBorderBrush" Color="#6600D4FF" />
+        <SolidColorBrush x:Key="AgCategoryBadgeFillBrush" Color="#246366F1" />
+        <SolidColorBrush x:Key="AgCategoryBadgeBorderBrush" Color="#55818CF8" />
+        <SolidColorBrush x:Key="AgActionFillBrush" Color="#CC131E38" />
+        <SolidColorBrush x:Key="AgActionBorderBrush" Color="#6600D4FF" />
+        <SolidColorBrush x:Key="AgSearchSurfaceBrush" Color="#CC0C1326" />
+    </Page.Resources>
+
+    <Grid x:Name="RootLayout" RequestedTheme="Dark">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="48" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Grid.RowSpan="2" IsHitTestVisible="False">
+            <Image
+                Opacity="0.34"
+                Source="ms-appx:///Assets/JesseInTheLabBackground.jpg"
+                Stretch="UniformToFill" />
+            <Rectangle Fill="{StaticResource AgBackdropVignetteBrush}" />
+        </Grid>
+
+        <Border
+            Grid.Row="0"
+            Background="{StaticResource AgTitleBarGlassBrush}"
+            BorderBrush="{StaticResource AgTitleBarDividerBrush}"
+            BorderThickness="0,0,0,1" />
+
+        <Grid Grid.Row="0" Padding="16,0,148,0" ColumnSpacing="10">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <StackPanel
+                Grid.Column="0"
+                VerticalAlignment="Center"
+                Orientation="Horizontal"
+                Spacing="10">
+                <Image
+                    Width="26"
+                    Height="26"
+                    Source="ms-appx:///Assets/JesseInTheLabLogo.png" />
+                <TextBlock
+                    VerticalAlignment="Center"
+                    Foreground="#F8FAFC"
+                    Style="{StaticResource BodyStrongTextBlockStyle}"
+                    Text="Antigravity Control Center" />
+                <Border
+                    Padding="8,2"
+                    VerticalAlignment="Center"
+                    Background="{StaticResource AgPortBadgeFillBrush}"
+                    BorderBrush="{StaticResource AgPortBadgeBorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="10">
+                    <TextBlock
+                        Foreground="{StaticResource AgCyanTextBrush}"
+                        Style="{StaticResource CaptionTextBlockStyle}"
+                        Text="JESSE IN THE LAB" />
+                </Border>
+            </StackPanel>
+
+            <Border
+                x:Name="TitleBarDragRegion"
+                Grid.Column="1"
+                Background="Transparent" />
+
+            <Button
+                x:Name="HelpButton"
+                Grid.Column="2"
+                VerticalAlignment="Center"
+                AutomationProperties.AutomationId="HelpButton"
+                Background="{StaticResource AgActionFillBrush}"
+                BorderBrush="{StaticResource AgActionBorderBrush}"
+                Click="OnHelpButtonClick"
+                Content="Help"
+                CornerRadius="6" />
+
+            <Button
+                x:Name="RefreshServicesButton"
+                Grid.Column="3"
+                VerticalAlignment="Center"
+                AutomationProperties.AutomationId="RefreshServicesButton"
+                Background="{StaticResource AgActionFillBrush}"
+                BorderBrush="{StaticResource AgActionBorderBrush}"
+                Command="{x:Bind ViewModel.RefreshAllCommand}"
+                Content="Refresh"
+                CornerRadius="6" />
+
+            <ToggleSwitch
+                x:Name="InspectorToggle"
+                Grid.Column="4"
+                AutomationProperties.AutomationId="ToggleInspectorSwitch"
+                IsOn="{x:Bind ViewModel.IsInspectorVisible, Mode=TwoWay}"
+                OffContent="Inspector Off"
+                OnContent="Inspector On" />
+        </Grid>
+
+        <NavigationView
+            x:Name="WorkspaceNavigation"
+            Grid.Row="1"
+            Background="Transparent"
+            IsBackButtonVisible="Collapsed"
+            IsSettingsVisible="False"
+            PaneDisplayMode="LeftCompact"
+            SelectionChanged="OnNavigationSelectionChanged">
+            <NavigationView.MenuItems>
+                <NavigationViewItem
+                    x:Name="NavOverviewItem"
+                    AutomationProperties.AutomationId="NavOverview"
+                    Content="Overview"
+                    Icon="Home"
+                    IsSelected="True"
+                    Tag="Overview" />
+                <NavigationViewItem
+                    x:Name="NavLocalAIItem"
+                    AutomationProperties.AutomationId="NavLocalAI"
+                    Content="Local AI"
+                    Icon="Globe"
+                    Tag="Local AI" />
+                <NavigationViewItem
+                    x:Name="NavDiagnosticsItem"
+                    AutomationProperties.AutomationId="NavDiagnostics"
+                    Content="Diagnostics"
+                    Icon="Repair"
+                    Tag="Diagnostics" />
+            </NavigationView.MenuItems>
+            <NavigationView.FooterMenuItems>
+                <NavigationViewItem
+                    x:Name="NavHelpItem"
+                    AutomationProperties.AutomationId="NavHelp"
+                    Content="Help &amp; Guide"
+                    Icon="Help"
+                    Tag="Help" />
+            </NavigationView.FooterMenuItems>
+
+            <Grid Padding="16,12,16,16" ColumnSpacing="16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <Grid x:Name="WorkspaceContentGrid" Grid.Column="0" RowSpacing="10">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <Border
+                        Grid.Row="0"
+                        Background="{StaticResource AgCardSurfaceBrush}"
+                        BorderBrush="{StaticResource AgCardBorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="10">
+                        <StackPanel>
+                            <Border
+                                Height="2"
+                                Background="{StaticResource AgAccentGradientBrush}"
+                                CornerRadius="10,10,0,0" />
+                            <Grid Padding="14,10" ColumnSpacing="12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Image
+                                    Grid.Column="0"
+                                    Width="40"
+                                    Height="40"
+                                    VerticalAlignment="Center"
+                                    Source="ms-appx:///Assets/JesseInTheLabLogo.png" />
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                                    <TextBlock
+                                        Foreground="{StaticResource AgCyanTextBrush}"
+                                        Style="{StaticResource BodyStrongTextBlockStyle}"
+                                        Text="Jesse In The Lab · Antigravity Control Center" />
+                                    <TextBlock
+                                        Foreground="{StaticResource AgMutedTextBrush}"
+                                        Style="{StaticResource CaptionTextBlockStyle}"
+                                        Text="{x:Bind ViewModel.AppPurposeSummary}"
+                                        TextWrapping="Wrap" />
+                                </StackPanel>
+                                <Image
+                                    Grid.Column="2"
+                                    Width="34"
+                                    Height="34"
+                                    VerticalAlignment="Center"
+                                    Source="ms-appx:///Assets/Square44x44Logo.png" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <Grid Grid.Row="1" ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <Border
+                            Grid.Column="0"
+                            Background="{StaticResource AgCardSurfaceBrush}"
+                            BorderBrush="{StaticResource AgCardBorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="10">
+                            <StackPanel>
+                                <Border
+                                    Height="2"
+                                    Background="{StaticResource AgAccentGradientBrush}"
+                                    CornerRadius="10,10,0,0" />
+                                <StackPanel Padding="12,10" Spacing="2">
+                                    <TextBlock
+                                        Foreground="{StaticResource AgCyanTextBrush}"
+                                        Style="{StaticResource CaptionTextBlockStyle}"
+                                        Text="Workstation Mesh" />
+                                    <TextBlock
+                                        Foreground="#F8FAFC"
+                                        Style="{StaticResource BodyStrongTextBlockStyle}"
+                                        Text="{x:Bind ViewModel.OnlineCountSummary, Mode=OneWay}"
+                                        TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <Border
+                            Grid.Column="1"
+                            Background="{StaticResource AgCardSurfaceBrush}"
+                            BorderBrush="{StaticResource AgCardBorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="10">
+                            <StackPanel>
+                                <Border
+                                    Height="2"
+                                    Background="{StaticResource AgAccentGradientBrush}"
+                                    CornerRadius="10,10,0,0" />
+                                <StackPanel Padding="12,10" Spacing="2">
+                                    <TextBlock
+                                        Foreground="{StaticResource AgCyanTextBrush}"
+                                        Style="{StaticResource CaptionTextBlockStyle}"
+                                        Text="Host Memory" />
+                                    <TextBlock
+                                        Foreground="#F8FAFC"
+                                        Style="{StaticResource BodyStrongTextBlockStyle}"
+                                        Text="{x:Bind ViewModel.HostMemorySummary, Mode=OneWay}"
+                                        TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <Border
+                            Grid.Column="2"
+                            Background="{StaticResource AgCardSurfaceBrush}"
+                            BorderBrush="{StaticResource AgCardBorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="10">
+                            <StackPanel>
+                                <Border
+                                    Height="2"
+                                    Background="{StaticResource AgAccentGradientBrush}"
+                                    CornerRadius="10,10,0,0" />
+                                <StackPanel Padding="12,10" Spacing="2">
+                                    <TextBlock
+                                        Foreground="{StaticResource AgCyanTextBrush}"
+                                        Style="{StaticResource CaptionTextBlockStyle}"
+                                        Text="Security Policy" />
+                                    <TextBlock
+                                        Foreground="#F8FAFC"
+                                        Style="{StaticResource BodyStrongTextBlockStyle}"
+                                        Text="{x:Bind ViewModel.SecurityPolicySummary, Mode=OneWay}"
+                                        TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+
+                    <TextBox
+                        x:Name="CommandSearchBox"
+                        Grid.Row="2"
+                        AutomationProperties.AutomationId="PrimaryCommandInput"
+                        Background="{StaticResource AgSearchSurfaceBrush}"
+                        BorderBrush="{StaticResource AgPortBadgeBorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="8"
+                        PlaceholderText="Filter loopback services by name, port, or category (auto-focused on launch)..."
+                        TextChanged="OnFilterTextChanged" />
+
+                    <ScrollViewer Grid.Row="3" VerticalScrollBarVisibility="Auto">
+                        <ItemsRepeater
+                            x:Name="TelemetryRepeater"
+                            AutomationProperties.AutomationId="TelemetryItemsRepeater"
+                            ItemsSource="{x:Bind ViewModel.FilteredServices, Mode=OneWay}">
+                            <ItemsRepeater.Layout>
+                                <StackLayout Spacing="8" />
+                            </ItemsRepeater.Layout>
+                            <ItemsRepeater.ItemTemplate>
+                                <DataTemplate x:DataType="vm:ServiceNodeViewModel">
+                                    <Border
+                                        Padding="12,10"
+                                        Background="{StaticResource AgCardSurfaceBrush}"
+                                        BorderBrush="{StaticResource AgCardBorderBrush}"
+                                        BorderThickness="1"
+                                        CornerRadius="10">
+                                        <Grid ColumnSpacing="12">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+
+                                            <Border
+                                                Grid.Column="0"
+                                                Width="3"
+                                                Background="{StaticResource AgAccentGradientBrush}"
+                                                CornerRadius="2" />
+
+                                            <StackPanel Grid.Column="1" Spacing="4">
+                                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                                    <TextBlock
+                                                        VerticalAlignment="Center"
+                                                        Foreground="#F8FAFC"
+                                                        Style="{StaticResource BodyStrongTextBlockStyle}"
+                                                        Text="{x:Bind Name}" />
+                                                    <Border
+                                                        Padding="6,1"
+                                                        VerticalAlignment="Center"
+                                                        Background="{StaticResource AgPortBadgeFillBrush}"
+                                                        BorderBrush="{StaticResource AgPortBadgeBorderBrush}"
+                                                        BorderThickness="1"
+                                                        CornerRadius="6">
+                                                        <TextBlock
+                                                            Foreground="{StaticResource AgCyanTextBrush}"
+                                                            Style="{StaticResource CaptionTextBlockStyle}"
+                                                            Text="{x:Bind PortLabel}" />
+                                                    </Border>
+                                                    <Border
+                                                        Padding="6,1"
+                                                        VerticalAlignment="Center"
+                                                        Background="{StaticResource AgCategoryBadgeFillBrush}"
+                                                        BorderBrush="{StaticResource AgCategoryBadgeBorderBrush}"
+                                                        BorderThickness="1"
+                                                        CornerRadius="6">
+                                                        <TextBlock
+                                                            Foreground="{StaticResource AgIndigoTextBrush}"
+                                                            Style="{StaticResource CaptionTextBlockStyle}"
+                                                            Text="{x:Bind Category}" />
+                                                    </Border>
+                                                </StackPanel>
+                                                <TextBlock
+                                                    Foreground="{StaticResource AgMutedTextBrush}"
+                                                    Style="{StaticResource CaptionTextBlockStyle}"
+                                                    Text="{x:Bind Description}" />
+                                                <TextBlock
+                                                    Foreground="#64748B"
+                                                    Style="{StaticResource CaptionTextBlockStyle}"
+                                                    Text="{x:Bind EndpointUrl}" />
+                                            </StackPanel>
+
+                                            <StackPanel
+                                                Grid.Column="2"
+                                                HorizontalAlignment="Right"
+                                                VerticalAlignment="Center"
+                                                Spacing="2">
+                                                <Border
+                                                    Padding="8,2"
+                                                    HorizontalAlignment="Right"
+                                                    Background="{StaticResource AgActionFillBrush}"
+                                                    BorderBrush="{StaticResource AgCardBorderBrush}"
+                                                    BorderThickness="1"
+                                                    CornerRadius="6">
+                                                    <TextBlock
+                                                        Foreground="#F8FAFC"
+                                                        Style="{StaticResource CaptionTextBlockStyle}"
+                                                        Text="{x:Bind StatusLabel, Mode=OneWay}" />
+                                                </Border>
+                                                <TextBlock
+                                                    HorizontalAlignment="Right"
+                                                    Foreground="{StaticResource AgCyanTextBrush}"
+                                                    Style="{StaticResource CaptionTextBlockStyle}"
+                                                    Text="{x:Bind LatencyLabel, Mode=OneWay}" />
+                                                <TextBlock
+                                                    HorizontalAlignment="Right"
+                                                    Foreground="{StaticResource AgMutedTextBrush}"
+                                                    Style="{StaticResource CaptionTextBlockStyle}"
+                                                    Text="{x:Bind DetailText, Mode=OneWay}" />
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsRepeater.ItemTemplate>
+                        </ItemsRepeater>
+                    </ScrollViewer>
+                </Grid>
+
+                <ScrollViewer
+                    x:Name="HelpGuidePanel"
+                    Grid.Column="0"
+                    x:Load="{x:Bind ViewModel.IsHelpVisible, Mode=OneWay}"
+                    VerticalScrollBarVisibility="Auto">
+                    <StackPanel Spacing="12">
+                        <Grid ColumnSpacing="12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Image
+                                Grid.Column="0"
+                                Width="36"
+                                Height="36"
+                                VerticalAlignment="Center"
+                                Source="ms-appx:///Assets/JesseInTheLabLogo.png" />
+                            <TextBlock
+                                x:Name="HelpGuideHeading"
+                                Grid.Column="1"
+                                VerticalAlignment="Center"
+                                AutomationProperties.AutomationId="HelpGuideHeading"
+                                Foreground="#F8FAFC"
+                                Style="{StaticResource SubtitleTextBlockStyle}"
+                                Text="How to Use Antigravity Control Center" />
+                            <Button
+                                x:Name="BackToOverviewButton"
+                                Grid.Column="2"
+                                AutomationProperties.AutomationId="BackToOverviewButton"
+                                Background="{StaticResource AgActionFillBrush}"
+                                BorderBrush="{StaticResource AgActionBorderBrush}"
+                                Click="OnBackToOverviewClick"
+                                Content="Back to Overview"
+                                CornerRadius="6" />
+                        </Grid>
+
+                        <Border
+                            Background="{StaticResource AgCardSurfaceBrush}"
+                            BorderBrush="{StaticResource AgCardBorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="10">
+                            <StackPanel>
+                                <Border
+                                    Height="2"
+                                    Background="{StaticResource AgAccentGradientBrush}"
+                                    CornerRadius="10,10,0,0" />
+                                <StackPanel Padding="16" Spacing="6">
+                                    <TextBlock
+                                        Foreground="{StaticResource AgCyanTextBrush}"
+                                        Style="{StaticResource BodyStrongTextBlockStyle}"
+                                        Text="1. What Is Antigravity Control Center?" />
+                                    <TextBlock
+                                        Foreground="#E2E8F0"
+                                        Text="{x:Bind ViewModel.AppPurposeSummary}"
+                                        TextWrapping="Wrap" />
+                                    <TextBlock
+                                        Foreground="{StaticResource AgMutedTextBrush}"
+                                        Style="{StaticResource CaptionTextBlockStyle}"
+                                        Text="Architecture: Compiled {x:Bind}, x:Load deferred UI subtrees, NativeWindowBridge DPI/titlebar/focus management, CrashAndLifecycleGuard identity detection, and zero-reflection System.Text.Json source generation for Native AOT."
+                                        TextWrapping="Wrap" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <Border
+                            Background="{StaticResource AgCardSurfaceBrush}"
+                            BorderBrush="{StaticResource AgCardBorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="10">
+                            <StackPanel>
+                                <Border
+                                    Height="2"
+                                    Background="{StaticResource AgAccentGradientBrush}"
+                                    CornerRadius="10,10,0,0" />
+                                <StackPanel Padding="16" Spacing="6">
+                                    <TextBlock
+                                        Foreground="{StaticResource AgCyanTextBrush}"
+                                        Style="{StaticResource BodyStrongTextBlockStyle}"
+                                        Text="2. How to Use Each Control" />
+                                    <TextBlock
+                                        Foreground="#E2E8F0"
+                                        Text="• Left Navigation: Switch between Overview (all 8 services), Local AI (:11434, :1234 &amp; :8080), Diagnostics (sorted by online state), and Help &amp; Guide."
+                                        TextWrapping="Wrap" />
+                                    <TextBlock
+                                        Foreground="#E2E8F0"
+                                        Text="• Instant Search Box: Auto-focused at startup—filter by service name, port (e.g. 11434), or category (e.g. Local AI)."
+                                        TextWrapping="Wrap" />
+                                    <TextBlock
+                                        Foreground="#E2E8F0"
+                                        Text="• Refresh Button: Runs parallel loopback TCP/HTTP health probes on 127.0.0.1 and updates host RAM metrics (auto-paused when minimized)."
+                                        TextWrapping="Wrap" />
+                                    <TextBlock
+                                        Foreground="#E2E8F0"
+                                        Text="• Inspector Toggle &amp; Export AOT Snapshot: Lazily loads Runtime Diagnostics via x:Load, shows MSIX package identity + loopback security policy, and exports JSON to %LocalAppData%\WinUI3Starter\Snapshots\snapshot.json."
+                                        TextWrapping="Wrap" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <Border
+                            Background="{StaticResource AgCardSurfaceBrush}"
+                            BorderBrush="{StaticResource AgCardBorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="10">
+                            <StackPanel>
+                                <Border
+                                    Height="2"
+                                    Background="{StaticResource AgAccentGradientBrush}"
+                                    CornerRadius="10,10,0,0" />
+                                <StackPanel Padding="16" Spacing="6">
+                                    <TextBlock
+                                        Foreground="{StaticResource AgCyanTextBrush}"
+                                        Style="{StaticResource BodyStrongTextBlockStyle}"
+                                        Text="3. Monitored Loopback Services &amp; CLI Tasks" />
+                                    <TextBlock
+                                        Foreground="#E2E8F0"
+                                        Text="Services: :11434 Ollama · :1234 LM Studio · :8080 Open WebUI · :8188 ComfyUI · :8000 Local API · :5173 Vite · :3000 Node/Next.js · :5432 PostgreSQL."
+                                        TextWrapping="Wrap" />
+                                    <TextBlock
+                                        Foreground="{StaticResource AgMutedTextBrush}"
+                                        Style="{StaticResource CaptionTextBlockStyle}"
+                                        Text="CLI Commands: pwsh -File ./tasks.ps1 [run | build | publish | verify | lint]"
+                                        TextWrapping="Wrap" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <Border
+                    x:Name="DeferredInspectorPanel"
+                    Grid.Column="1"
+                    Width="296"
+                    x:Load="{x:Bind ViewModel.IsInspectorVisible, Mode=OneWay}"
+                    AutomationProperties.AutomationId="DeferredInspectorPanel"
+                    Background="{StaticResource AgCardSurfaceBrush}"
+                    BorderBrush="{StaticResource AgCardBorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="10">
+                    <StackPanel>
+                        <Border
+                            Height="2"
+                            Background="{StaticResource AgAccentGradientBrush}"
+                            CornerRadius="10,10,0,0" />
+                        <StackPanel Padding="16" Spacing="12">
+                            <TextBlock
+                                Foreground="{StaticResource AgCyanTextBrush}"
+                                Style="{StaticResource SubtitleTextBlockStyle}"
+                                Text="Runtime Diagnostics" />
+                            <TextBlock
+                                x:Name="IdentityStatusText"
+                                Foreground="#F8FAFC"
+                                Text="{x:Bind ViewModel.PackageIdentitySummary}"
+                                TextWrapping="Wrap" />
+                            <TextBlock
+                                Foreground="{StaticResource AgMutedTextBrush}"
+                                Style="{StaticResource CaptionTextBlockStyle}"
+                                Text="{x:Bind ViewModel.SecurityPolicySummary, Mode=OneWay}"
+                                TextWrapping="Wrap" />
+                            <TextBlock
+                                Foreground="{StaticResource AgMutedTextBrush}"
+                                Style="{StaticResource CaptionTextBlockStyle}"
+                                Text="{x:Bind ViewModel.LastProbeSummary, Mode=OneWay}"
+                                TextWrapping="Wrap" />
+                            <Button
+                                x:Name="ExportSnapshotButton"
+                                AutomationProperties.AutomationId="ExportSnapshotButton"
+                                Background="{StaticResource AgActionFillBrush}"
+                                BorderBrush="{StaticResource AgActionBorderBrush}"
+                                Command="{x:Bind ViewModel.ExportSnapshotCommand}"
+                                Content="Export AOT Snapshot"
+                                CornerRadius="6" />
+                            <TextBlock
+                                Foreground="{StaticResource AgMutedTextBrush}"
+                                Style="{StaticResource CaptionTextBlockStyle}"
+                                Text="{x:Bind ViewModel.SnapshotStatus, Mode=OneWay}"
+                                TextWrapping="Wrap" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </NavigationView>
+    </Grid>
+</Page>
