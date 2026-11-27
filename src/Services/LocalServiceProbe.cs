@@ -17,16 +17,17 @@ namespace WinUI3Starter.Services
         private static readonly HttpClient s_httpClient = CreateLoopbackHttpClient();
 
         public static IReadOnlyList<ServiceEndpointConfig> GetCanonicalEndpoints() =>
-        [
-            new("ollama", "Ollama Local Inference", 11434, "Local AI", "/api/tags", "Local LLM runtime and model serving API"),
-            new("lm-studio", "LM Studio Server", 1234, "Local AI", "/v1/models", "OpenAI-compatible local inference server"),
-            new("open-webui", "Open WebUI", 8080, "Local AI", "/health", "Self-hosted web workspace for local LLMs"),
-            new("comfyui", "ComfyUI Studio", 8188, "Creative", "/", "Node-based local generative media pipeline"),
-            new("local-api", "Local API Backend", 8000, "Backend", "/health", "FastAPI / Uvicorn / local REST API server"),
-            new("vite-dev", "Vite Dev Server", 5173, "Frontend", "/", "Modern frontend HMR development server"),
-            new("node-dev", "Next.js / Node Dev Server", 3000, "Frontend", "/", "Full-stack local web development server"),
-            new("postgres", "PostgreSQL Local", 5432, "Database", "/", "Local relational database TCP listener")
-        ];
+            new ServiceEndpointConfig[]
+            {
+                new("ollama", "Ollama Local Inference", 11434, "Local AI", "/api/tags", "Local LLM runtime and model serving API"),
+                new("lm-studio", "LM Studio Server", 1234, "Local AI", "/v1/models", "OpenAI-compatible local inference server"),
+                new("open-webui", "Open WebUI", 8080, "Local AI", "/health", "Self-hosted web workspace for local LLMs"),
+                new("comfyui", "ComfyUI Studio", 8188, "Creative", "/", "Node-based local generative media pipeline"),
+                new("local-api", "Local API Backend", 8000, "Backend", "/health", "FastAPI / Uvicorn / local REST API server"),
+                new("vite-dev", "Vite Dev Server", 5173, "Frontend", "/", "Modern frontend HMR development server"),
+                new("node-dev", "Next.js / Node Dev Server", 3000, "Frontend", "/", "Full-stack local web development server"),
+                new("postgres", "PostgreSQL Local", 5432, "Database", "/", "Local relational database TCP listener")
+            };
 
         public static Task<ServiceProbeResult[]> ProbeAllAsync(
             IReadOnlyList<ServiceEndpointConfig> endpoints,

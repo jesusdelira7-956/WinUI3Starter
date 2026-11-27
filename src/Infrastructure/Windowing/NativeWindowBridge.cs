@@ -103,14 +103,14 @@ namespace WinUI3Starter.Infrastructure.Windowing
 
             if (width > 0 && height > 0)
             {
-                _appWindow.TitleBar.SetDragRectangles(
-                [
+                _appWindow.TitleBar.SetDragRectangles(new[]
+                {
                     new RectInt32(x, y, width, height)
-                ]);
+                });
             }
             else
             {
-                _appWindow.TitleBar.SetDragRectangles([]);
+                _appWindow.TitleBar.SetDragRectangles(Array.Empty<RectInt32>());
             }
         }
 
