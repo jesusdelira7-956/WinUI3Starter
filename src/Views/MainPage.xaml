@@ -658,6 +658,14 @@
                                         Text="{x:Bind ViewModel.AppPurposeSummary}"
                                         TextWrapping="Wrap" />
                                     <TextBlock
+                                        Foreground="#E2E8F0"
+                                        Text="• Navigation &amp; Search: Switch between Overview, Local AI, Diagnostics (sorted by online state first), and Help &amp; Guide. The auto-focused search box filters live by service name, port, process name, loaded model, or category."
+                                        TextWrapping="Wrap" />
+                                    <TextBlock
+                                        Foreground="#E2E8F0"
+                                        Text="• Power-Aware Polling: Probes run every 15 seconds (150ms TCP + 250ms HTTP timeouts) and pause automatically whenever the window is minimized or hidden."
+                                        TextWrapping="Wrap" />
+                                    <TextBlock
                                         Foreground="{StaticResource AgMutedTextBrush}"
                                         Style="{StaticResource CaptionTextBlockStyle}"
                                         Text="Architecture: Compiled {x:Bind}, x:Load deferred UI subtrees, Win32 iphlpapi TCP owner lookup, NativeWindowBridge DPI/titlebar/focus, and zero-reflection System.Text.Json source generation for Native AOT."
@@ -680,22 +688,18 @@
                                     <TextBlock
                                         Foreground="{StaticResource AgCyanTextBrush}"
                                         Style="{StaticResource BodyStrongTextBlockStyle}"
-                                        Text="2. Service Lifecycle &amp; Process Security" />
+                                        Text="2. Adding &amp; Customizing Services (+ Add Service &amp; Edit)" />
                                     <TextBlock
                                         Foreground="#E2E8F0"
-                                        Text="• Open &amp; Copy URL: Launch online HTTP dashboards in your default browser (strictly http://127.0.0.1) or copy any endpoint URL to your clipboard."
+                                        Text="• + Add Service: Click the button beside the search bar to monitor any custom 127.0.0.1 port (1–65535), category, health endpoint path (/health, /api/tags, /v1/models, /), and whether browser launch is allowed."
                                         TextWrapping="Wrap" />
                                     <TextBlock
                                         Foreground="#E2E8F0"
-                                        Text="• Live PID &amp; LAN Exposure Guard: Active ports show their owning process, PID, RAM usage, and bind IP—highlighting an amber LAN badge if bound to 0.0.0.0."
+                                        Text="• Edit &amp; Launch Commands: Click Edit on any service card to configure an optional Start Command, Start Arguments, and Working Directory (enabling one-click Start &amp; Restart) or to Delete the entry."
                                         TextWrapping="Wrap" />
                                     <TextBlock
                                         Foreground="#E2E8F0"
-                                        Text="• Start / Restart / Stop: Stop or restart processes safely with confirmation dialogs (system PIDs protected), and configure launch commands or custom services via Edit / + Add Service (saved to services.json)."
-                                        TextWrapping="Wrap" />
-                                    <TextBlock
-                                        Foreground="#E2E8F0"
-                                        Text="• AI Model Readout: Ollama (/api/tags) and LM Studio (/v1/models) cards automatically display loaded model counts and names."
+                                        Text="• Persistent Config (services.json): Every addition, edit, or deletion saves cleanly to services.json in your app data folder without editing code or recompiling."
                                         TextWrapping="Wrap" />
                                 </StackPanel>
                             </StackPanel>
@@ -715,10 +719,76 @@
                                     <TextBlock
                                         Foreground="{StaticResource AgCyanTextBrush}"
                                         Style="{StaticResource BodyStrongTextBlockStyle}"
-                                        Text="3. Runtime Diagnostics &amp; CLI Tasks" />
+                                        Text="3. Service Card Actions, Badges &amp; Process Security" />
                                     <TextBlock
                                         Foreground="#E2E8F0"
-                                        Text="• Runtime Diagnostics (Inspector On): Displays MSIX Package Identity, live app footprint, polling state, AOT snapshot exports with delta diffing, inline JSON preview, Markdown report copy, and one-click Explorer links to Snapshots &amp; Crash Logs."
+                                        Text="• Status Pills: Green Online means TCP + HTTP succeeded within 250ms; green Online (TCP) means TCP connected cleanly (non-HTTP or slower HTTP /health); Slate Offline means closed on 127.0.0.1."
+                                        TextWrapping="Wrap" />
+                                    <TextBlock
+                                        Foreground="#E2E8F0"
+                                        Text="• Live PID &amp; LAN Exposure Guard: Active ports show ProcessName · PID · RAM · Bind IP via Win32 GetExtendedTcpTable, revealing port conflicts immediately and raising an amber LAN 0.0.0.0 / LAN :: badge (plus Security Policy alert) if exposed beyond 127.0.0.1."
+                                        TextWrapping="Wrap" />
+                                    <TextBlock
+                                        Foreground="#E2E8F0"
+                                        Text="• AI Model Pill: Ollama (/api/tags) and LM Studio (/v1/models) cards automatically display loaded model counts and active model names."
+                                        TextWrapping="Wrap" />
+                                    <TextBlock
+                                        Foreground="#E2E8F0"
+                                        Text="• Card Buttons (Open, Copy URL, Start, Restart, Stop, Edit): Open launches strictly http://127.0.0.1 in your browser; Stop &amp; Restart prompt for confirmation with an optional Force terminate process tree toggle and hard-block protected Windows system PIDs."
+                                        TextWrapping="Wrap" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <Border
+                            Background="{StaticResource AgCardSurfaceBrush}"
+                            BorderBrush="{StaticResource AgCardBorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="10">
+                            <StackPanel>
+                                <Border
+                                    Height="2"
+                                    Background="{StaticResource AgAccentGradientBrush}"
+                                    CornerRadius="10,10,0,0" />
+                                <StackPanel Padding="16" Spacing="6">
+                                    <TextBlock
+                                        Foreground="{StaticResource AgCyanTextBrush}"
+                                        Style="{StaticResource BodyStrongTextBlockStyle}"
+                                        Text="4. Runtime Diagnostics (Inspector On) &amp; AOT Snapshots" />
+                                    <TextBlock
+                                        Foreground="#E2E8F0"
+                                        Text="• Export AOT Snapshot: Writes clean UTF-8 JSON to snapshot-latest.json plus a timestamped snapshot-yyyyMMdd-HHmmss.json archive, computes Delta vs Previous Snapshot (up/down flips, &gt;= 15ms latency shifts, LAN exposure changes), and renders Snapshot Preview (UTF-8)."
+                                        TextWrapping="Wrap" />
+                                    <TextBlock
+                                        Foreground="#E2E8F0"
+                                        Text="• What to Look For in a Snapshot: Compare Online vs Online (TCP), verify owning PID/ProcessName matches the expected app, audit isLanExposed, and check host RAM headroom before loading larger AI models."
+                                        TextWrapping="Wrap" />
+                                    <TextBlock
+                                        Foreground="#E2E8F0"
+                                        Text="• Quick Actions &amp; Telemetry: Use Open Folder (resolves MSIX LocalState\Snapshots or unpackaged %LocalAppData%\WinUI3Starter\Snapshots automatically), Copy JSON, Copy Report (Markdown table), Crash Logs, and live App RAM / Uptime / Auto-poll readouts."
+                                        TextWrapping="Wrap" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <Border
+                            Background="{StaticResource AgCardSurfaceBrush}"
+                            BorderBrush="{StaticResource AgCardBorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="10">
+                            <StackPanel>
+                                <Border
+                                    Height="2"
+                                    Background="{StaticResource AgAccentGradientBrush}"
+                                    CornerRadius="10,10,0,0" />
+                                <StackPanel Padding="16" Spacing="6">
+                                    <TextBlock
+                                        Foreground="{StaticResource AgCyanTextBrush}"
+                                        Style="{StaticResource BodyStrongTextBlockStyle}"
+                                        Text="5. Default Seeded Services &amp; CLI Tasks" />
+                                    <TextBlock
+                                        Foreground="#E2E8F0"
+                                        Text="Defaults: :11434 Ollama · :1234 LM Studio · :8080 Open WebUI · :8188 ComfyUI · :8000 Local API · :5173 Vite · :3000 Node/Next.js · :5432 PostgreSQL."
                                         TextWrapping="Wrap" />
                                     <TextBlock
                                         Foreground="{StaticResource AgMutedTextBrush}"
