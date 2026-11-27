@@ -1,4 +1,5 @@
 using System;
+using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Media;
 using Windows.UI;
 
@@ -23,6 +24,9 @@ namespace WinUI3Starter.Views
 
         [ThreadStatic]
         private static SolidColorBrush? s_offlineForeground;
+
+        public static Visibility BoolToVisibility(bool value) =>
+            value ? Visibility.Visible : Visibility.Collapsed;
 
         public static Brush GetBadgeBackground(bool isOnline) =>
             isOnline

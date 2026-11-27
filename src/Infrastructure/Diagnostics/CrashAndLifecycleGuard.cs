@@ -65,14 +65,36 @@ namespace WinUI3Starter.Infrastructure.Diagnostics
             return sb.ToString();
         }
 
+        public static string GetAppDataRoot()
+        {
+            if (HasPackageIdentity)
+            {
+                try
+                {
+                    string localFolder = Windows.Storage.ApplicationData.Current.LocalFolder.Path;
+                    if (!string.IsNullOrWhiteSpace(localFolder))
+                    {
+                        return localFolder;
+                    }
+                }
+                catch
+                {
+                    // Fallback to standard LocalApplicationData if ApplicationData is unavailable
+                }
+            }
+
+            return Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "WinUI3Starter");
+        }
+
+        public static string GetLogsDirectory() => Path.Combine(GetAppDataRoot(), "Logs");
+
         private static void WriteDiagnosticLog(string content)
         {
             try
             {
-                string logDir = Path.Combine(
-                    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                    "WinUI3Starter",
-                    "Logs");
+                string logDir = GetLogsDirectory();
                 Directory.CreateDirectory(logDir);
                 string filePath = Path.Combine(logDir, $"crash-{DateTime.UtcNow:yyyyMMdd}.log");
                 File.AppendAllText(filePath, content + Environment.NewLine);

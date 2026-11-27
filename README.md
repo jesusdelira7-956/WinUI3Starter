@@ -2,9 +2,9 @@
 
 <img src="src/Assets/JesseInTheLabLogo.png" alt="Antigravity Control Center — Jesse In The Lab" width="140" />
 
-# ⚡ Antigravity Control Center — WinUI 3 Native AOT Starter (v1.0.1)
+# ⚡ Antigravity Control Center — WinUI 3 Native AOT Starter (v1.2.0)
 
-**Hardened Native AOT WinUI 3 • `127.0.0.1` Local AI & Dev Service Monitor • `x:Load` Zero-Allocation Diagnostics • Automated `WinApp CLI` UIA & ETW Verification**
+**Hardened Native AOT WinUI 3 • `127.0.0.1` Local AI & Dev Service Lifecycle Manager • Win32 TCP PID & `0.0.0.0` Guard • `x:Load` Runtime Diagnostics • `WinApp CLI` Automated UIA/ETW Gate**
 
 [![Latest Release](https://img.shields.io/github/v/release/jesusdelira7-956/WinUI3Starter?style=for-the-badge&label=Release&color=00D4FF)](https://github.com/jesusdelira7-956/WinUI3Starter/releases/latest)
 [![Buy Me A Coffee](https://img.shields.io/badge/☕_Buy_Me_A_Coffee-Support_Development-FFDD00?style=for-the-badge&logo=buy-me-a-coffee&logoColor=black)](https://buymeacoffee.com/JesseInTheLab)
@@ -28,13 +28,13 @@ A production-hardened **Windows 11 WinUI 3 + .NET 10 Native AOT** desktop applic
 
 ## ⚡ Why WinUI3Starter Instead of a Blank WinUI 3 Template?
 
-| Capability | Blank WinUI 3 Template | ⚡ WinUI3Starter (v1.0.1) |
+| Capability | Blank WinUI 3 Template | ⚡ WinUI3Starter (v1.2.0) |
 | :--- | :---: | :---: |
 | **Native AOT & Trim Hygiene** | Manual setup, `{Binding}` pitfalls | **`PublishAot=true` + `TreatWarningsAsErrors`**, 100% `{x:Bind}` + `WorkstationJsonContext` source-gen JSON |
 | **Deferred Memory Allocation** | `Visibility="Collapsed"` allocates upfront | **`x:Load` Deferred Subtrees** for Runtime Diagnostics & Help views (`0` peer allocations until opened) |
 | **Win32 Windowing & Titlebar** | Manual HWND subclassing | **`NativeWindowBridge`**: DPI `WM_GETMINMAXINFO`, `WM_DPICHANGED` drag-region updates, theme sync, initial focus |
 | **Single-Instance & Lifecycle** | Spawns duplicate windows | **`AppInstance.FindOrRegisterForKey`** foreground redirection + `CrashAndLifecycleGuard` identity guard |
-| **Loopback Service Monitor** | None | **8 Standard Local AI & Dev Probes** (`150ms` TCP / `250ms` HTTP) + auto-pause when minimized/hidden |
+| **Service Lifecycle & Security** | None | **TCP PID Ownership (`GetExtendedTcpTable`), `0.0.0.0` LAN warning, Open/Copy/Start/Restart/Stop, `services.json`, AI model readout** |
 | **Automated UI & Perf Gates** | Manual click-testing | **`WinApp CLI` Verification Gate** (`winapp run`, `ui invoke`/`set-value`/`search`/`screenshot`, `perf analyze`) |
 
 ---
@@ -91,8 +91,8 @@ pwsh -File ./tasks.ps1 verify   # Build + launch + UIA interactive checks + ETW 
 
 ## ✨ Key Features
 
-- **📡 Local AI & Developer Loopback Monitor (`127.0.0.1` Only):**
-  Probes 8 standard local services in parallel with strict `150ms` TCP connect + `250ms` HTTP timeouts (preventing closed-port SYN retry stalls), and automatically pauses the 15-second `DispatcherQueueTimer` when the window is minimized or hidden:
+- **📡 Local AI & Developer Service Manager (`127.0.0.1` Only):**
+  Probes monitored endpoints in parallel with strict `150ms` TCP connect + `250ms` HTTP timeouts (preventing closed-port SYN retry stalls), and automatically pauses the 15-second `DispatcherQueueTimer` when the window is minimized or hidden:
 
   | Service | Port | Category | Health Endpoint |
   | :--- | :---: | :--- | :--- |
@@ -105,12 +105,17 @@ pwsh -File ./tasks.ps1 verify   # Build + launch + UIA interactive checks + ETW 
   | **Next.js / Node Dev Server** | `:3000` | `Frontend` | `http://127.0.0.1:3000/` |
   | **PostgreSQL Local** | `:5432` | `Database` | `127.0.0.1:5432` (TCP) |
 
+- **🧭 One-Click Service Lifecycle, PID Ownership & `0.0.0.0` Guard:**
+  - **Open in Browser & Copy URL:** Launch online HTTP dashboards cleanly in your default browser (`http://127.0.0.1` only) or copy any endpoint URL to the clipboard.
+  - **Native TCP Owner Lookup (`iphlpapi.dll` `GetExtendedTcpTable`):** Resolves owning `ProcessName`, `PID`, process RAM, and bind IP for each listening port without spawning subprocesses, flagging an amber **`LAN 0.0.0.0`** warning badge if a service listens beyond loopback.
+  - **Start / Restart / Stop Controls + `services.json`:** Stop or restart non-system processes with explicit confirmation dialogs (optional process-tree force close), customize launch commands or add/remove custom ports via **`+ Add Service`** / **`Edit`** stored in `services.json`.
+  - **Live AI Model Readout:** Parses `/api/tags` (Ollama) and `/v1/models` (LM Studio) via AOT source-generated JSON to display loaded model counts and active model names on service cards.
 - **🪟 Hardened Win32 + WinUI 3 Window Bridge (`NativeWindowBridge`):**
   Forwards `WM_GETMINMAXINFO` before enforcing DPI-scaled `MinWidth`/`MinHeight` bounds, updates `TitleBar.SetDragRectangles` on `WM_DPICHANGED` (and clears drag rects when collapsed so titlebar buttons remain clickable), syncs caption button contrast with theme, and focuses the search bar on first activation.
 - **🔒 Single-Instance Guard (`Program.cs`):**
   Uses `Microsoft.Windows.AppLifecycle.AppInstance.FindOrRegisterForKey` so clicking a pinned taskbar icon or shortcut restores and focuses the running instance instead of spawning duplicate pollers.
-- **⚡ `x:Load` Runtime Diagnostics & AOT JSON Snapshot:**
-  The **Inspector** drawer stays unallocated at startup (`x:Load=False`), displays MSIX Package Identity status, and exports structured diagnostic snapshots via compile-time `WorkstationJsonContext` (`%LocalAppData%\WinUI3Starter\Snapshots\snapshot.json`).
+- **⚡ `x:Load` Runtime Diagnostics, Snapshot Diff & Explorer Links:**
+  The **Inspector** drawer stays unallocated at startup (`x:Load=False`), displays MSIX Package Identity, live app RAM/uptime, and polling state, exports clean UTF-8 snapshots (`snapshot-latest.json` + timestamped archives) with delta diffing against the previous capture, renders an inline JSON preview, copies Markdown diagnostic reports, and opens Snapshots or Crash Logs directly in Explorer.
 - **📖 Built-In `Help & Guide` View:**
   Deferred via `x:Load` and accessible from the titlebar **Help** button or left navigation footer, documenting every control, service port, and CLI task inside the app.
 
@@ -137,8 +142,12 @@ WinUI3Starter/
 │   ├── Infrastructure/
 │   │   ├── Diagnostics/CrashAndLifecycleGuard.cs
 │   │   └── Windowing/NativeWindowBridge.cs
-│   ├── Models/ServiceModels.cs             # Endpoint records + System.Text.Json source-gen context
-│   ├── Services/LocalServiceProbe.cs       # Loopback-only TCP/HTTP prober + GlobalMemoryStatusEx
+│   ├── Models/ServiceModels.cs             # Endpoint records, TCP ownership DTOs & System.Text.Json context
+│   ├── Services/
+│   │   ├── LocalServiceProbe.cs            # Loopback TCP/HTTP prober, AI model readout & GlobalMemoryStatusEx
+│   │   ├── TcpProcessInspector.cs          # Win32 iphlpapi.dll GetExtendedTcpTable PID & 0.0.0.0 detector
+│   │   ├── ServiceConfigStore.cs           # Persistent services.json & snapshot reader/writer
+│   │   └── ServiceLifecycleManager.cs      # Browser launch, clipboard, Explorer & safe Stop/Start/Restart
 │   ├── ViewModels/                         # Source-free AOT-clean ObservableObject ViewModels
 │   ├── Views/                              # MainWindow shell + MainPage & Help view
 │   ├── App.xaml / App.xaml.cs

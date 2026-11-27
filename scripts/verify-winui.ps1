@@ -132,6 +132,11 @@ try {
         throw "UI Verification Failed: PrimaryCommandInput missing from visual tree."
     }
 
+    $addBtnRaw = winapp ui search "AddServiceButton" -a $target --json
+    if ($LASTEXITCODE -ne 0 -or ([int]($addBtnRaw | ConvertFrom-Json).matchCount) -lt 1) {
+        throw "UI Verification Failed: AddServiceButton missing from visual tree."
+    }
+
     $deferredRaw = winapp ui search "IdentityStatusText" -a $target --json 2>$null
     if ($deferredRaw) {
         $deferredResult = $deferredRaw | ConvertFrom-Json -ErrorAction SilentlyContinue
@@ -158,17 +163,39 @@ try {
         throw "UI Verification Failed: DeferredInspectorPanel (IdentityStatusText) did not materialize when ToggleInspectorSwitch turned On."
     }
 
+    foreach ($diagId in @("ExportSnapshotButton", "OpenSnapshotsFolderButton", "CopySnapshotButton", "CopyReportButton", "OpenLogsFolderButton")) {
+        $diagRaw = winapp ui search $diagId -a $target --json
+        if ($LASTEXITCODE -ne 0 -or ([int]($diagRaw | ConvertFrom-Json).matchCount) -lt 1) {
+            throw "UI Verification Failed: Expected Runtime Diagnostics button '$diagId' did not materialize."
+        }
+    }
+
+    Write-Host "    -> Testing ExportSnapshotButton & JSON preview generation..." -ForegroundColor DarkGray
+    winapp ui invoke "ExportSnapshotButton" -a $target | Out-Null
+    if ($LASTEXITCODE -ne 0) {
+        throw "UI Verification Failed: Could not invoke ExportSnapshotButton."
+    }
+    Start-Sleep -Milliseconds 500
+
+    $inspectorScreenshotPath = "$artifactDir\ui-inspector-verification.png"
+    winapp ui screenshot -a $target -o $inspectorScreenshotPath
+    if ($LASTEXITCODE -ne 0 -or -not (Test-Path $inspectorScreenshotPath) -or (Get-Item $inspectorScreenshotPath).Length -eq 0) {
+        throw "UI Verification Failed: Inspector screenshot was not captured at $inspectorScreenshotPath."
+    }
+
     Write-Host "    -> Testing x:Load unload via ToggleInspectorSwitch..." -ForegroundColor DarkGray
     winapp ui invoke "ToggleInspectorSwitch" -a $target --action toggle-off | Out-Null
     if ($LASTEXITCODE -ne 0) {
         throw "UI Verification Failed: Could not toggle ToggleInspectorSwitch off."
     }
     Start-Sleep -Milliseconds 400
-    $unloadedRaw = winapp ui search "IdentityStatusText" -a $target --json 2>$null
-    if ($unloadedRaw) {
-        $unloadedResult = $unloadedRaw | ConvertFrom-Json -ErrorAction SilentlyContinue
-        if ($unloadedResult -and [int]$unloadedResult.matchCount -gt 0) {
-            throw "Allocation Regression: DeferredInspectorPanel (IdentityStatusText) remained loaded after ToggleInspectorSwitch turned Off."
+    foreach ($unloadId in @("IdentityStatusText", "OpenSnapshotsFolderButton")) {
+        $unloadedRaw = winapp ui search $unloadId -a $target --json 2>$null
+        if ($unloadedRaw) {
+            $unloadedResult = $unloadedRaw | ConvertFrom-Json -ErrorAction SilentlyContinue
+            if ($unloadedResult -and [int]$unloadedResult.matchCount -gt 0) {
+                throw "Allocation Regression: DeferredInspectorPanel ($unloadId) remained loaded after ToggleInspectorSwitch turned Off."
+            }
         }
     }
 

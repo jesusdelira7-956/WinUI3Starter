@@ -4,6 +4,18 @@ All notable changes to **WinUI3Starter — Antigravity Control Center** will be 
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.0] - 2026-11-27
+
+### Added
+- **Interactive Service Lifecycle Actions (`ServiceLifecycleManager`):** Added **Open** (launches `http://127.0.0.1:<port>/` in browser via `Launcher.LaunchUriAsync`), **Copy URL**, **Start**, **Restart**, and safe **Stop** controls on service cards, guarded by explicit confirmation `ContentDialog` prompts with optional process-tree force termination and protected system-PID blocking.
+- **Native TCP Process Ownership & `0.0.0.0` LAN Exposure Detector (`TcpProcessInspector`):** Calls Win32 `iphlpapi.dll` `GetExtendedTcpTable` via `[LibraryImport]` + `unsafe` pointers (zero reflection) to show live `ProcessName`, `PID`, process RAM, and bind IP per listening port, raising an amber `LAN` warning badge and Security Policy alert whenever a service binds beyond `127.0.0.1`.
+- **Custom Service Profiles (`services.json`) & In-App Editor (`ServiceConfigStore`):** Added **`+ Add Service`** and **`Edit`** `ContentDialog` forms backed by `services.json` (`WorkstationJsonContext` source-generated JSON) for custom ports, health paths, launch commands, arguments, working directories, and service removal.
+- **Live AI Model Readout (`LocalServiceProbe`):** Parses `/api/tags` (Ollama) and `/v1/models` (LM Studio) via AOT-safe DTOs to surface loaded model counts and names right on service cards.
+- **Upgraded `x:Load` Runtime Diagnostics Drawer:** Unifies physical MSIX `ApplicationData.Current.LocalFolder` resolution in `CrashAndLifecycleGuard.GetAppDataRoot()`, displays live app RAM & uptime and polling state, saves clean unescaped UTF-8 `snapshot-latest.json` + timestamped archives, computes **Delta vs Previous Snapshot** diffs, renders an inline JSON preview, copies Markdown diagnostic reports, and opens Snapshots or Crash Logs directly in Explorer.
+
+### Changed
+- Expanded `MainWindow` default dimensions to `1160 × 740` (`MinWidth = 820`, `MinHeight = 540`) and updated `scripts/verify-winui.ps1` to verify `AddServiceButton`, `ExportSnapshotButton` invocation, and `x:Load` Diagnostics controls.
+
 ## [1.0.1] - 2026-11-27
 
 ### Added

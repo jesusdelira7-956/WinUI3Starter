@@ -17,8 +17,8 @@ namespace WinUI3Starter.Views
 
             _windowBridge = new NativeWindowBridge(this)
             {
-                MinWidth = 720,
-                MinHeight = 480,
+                MinWidth = 820,
+                MinHeight = 540,
                 InitialFocusTarget = ShellPage.InitialFocusElement
             };
 
@@ -28,7 +28,7 @@ namespace WinUI3Starter.Views
                 _windowBridge.AppWindow.SetIcon(iconPath);
             }
 
-            _windowBridge.AppWindow.Resize(new SizeInt32(1040, 680));
+            _windowBridge.AppWindow.Resize(new SizeInt32(1160, 740));
             _windowBridge.ConfigureCustomTitleBar(ShellPage.DragRegionElement, ShellPage.ThemeRootElement);
 
             VisibilityChanged += OnWindowVisibilityChanged;

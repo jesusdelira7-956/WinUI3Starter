@@ -38,9 +38,20 @@
         <SolidColorBrush x:Key="AgPortBadgeBorderBrush" Color="#6600D4FF" />
         <SolidColorBrush x:Key="AgCategoryBadgeFillBrush" Color="#246366F1" />
         <SolidColorBrush x:Key="AgCategoryBadgeBorderBrush" Color="#55818CF8" />
+        <SolidColorBrush x:Key="AgModelBadgeFillBrush" Color="#2206B6D4" />
+        <SolidColorBrush x:Key="AgModelBadgeBorderBrush" Color="#6622D3EE" />
+        <SolidColorBrush x:Key="AgWarningBadgeFillBrush" Color="#33F59E0B" />
+        <SolidColorBrush x:Key="AgWarningBadgeBorderBrush" Color="#AAFBBF24" />
+        <SolidColorBrush x:Key="AgWarningTextBrush" Color="#FCD34D" />
+        <SolidColorBrush x:Key="AgDangerFillBrush" Color="#28EF4444" />
+        <SolidColorBrush x:Key="AgDangerBorderBrush" Color="#88F87171" />
+        <SolidColorBrush x:Key="AgDangerTextBrush" Color="#FCA5A5" />
         <SolidColorBrush x:Key="AgActionFillBrush" Color="#CC131E38" />
         <SolidColorBrush x:Key="AgActionBorderBrush" Color="#6600D4FF" />
+        <SolidColorBrush x:Key="AgSubtleActionFillBrush" Color="#9910192F" />
+        <SolidColorBrush x:Key="AgSubtleActionBorderBrush" Color="#447DD3FC" />
         <SolidColorBrush x:Key="AgSearchSurfaceBrush" Color="#CC0C1326" />
+        <SolidColorBrush x:Key="AgFeedbackBannerBrush" Color="#D90F1B33" />
     </Page.Resources>
 
     <Grid x:Name="RootLayout" RequestedTheme="Dark">
@@ -185,6 +196,7 @@
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
                         <RowDefinition Height="*" />
                     </Grid.RowDefinitions>
 
@@ -315,18 +327,65 @@
                         </Border>
                     </Grid>
 
-                    <TextBox
-                        x:Name="CommandSearchBox"
-                        Grid.Row="2"
-                        AutomationProperties.AutomationId="PrimaryCommandInput"
-                        Background="{StaticResource AgSearchSurfaceBrush}"
+                    <Grid Grid.Row="2" ColumnSpacing="10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <TextBox
+                            x:Name="CommandSearchBox"
+                            Grid.Column="0"
+                            AutomationProperties.AutomationId="PrimaryCommandInput"
+                            Background="{StaticResource AgSearchSurfaceBrush}"
+                            BorderBrush="{StaticResource AgPortBadgeBorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="8"
+                            PlaceholderText="Filter loopback services by name, port, process, model, or category..."
+                            TextChanged="OnFilterTextChanged" />
+
+                        <Button
+                            x:Name="AddServiceButton"
+                            Grid.Column="1"
+                            AutomationProperties.AutomationId="AddServiceButton"
+                            Background="{StaticResource AgActionFillBrush}"
+                            BorderBrush="{StaticResource AgActionBorderBrush}"
+                            Click="OnAddServiceClick"
+                            Content="+ Add Service"
+                            CornerRadius="8" />
+                    </Grid>
+
+                    <Border
+                        Grid.Row="3"
+                        Padding="12,6"
+                        Background="{StaticResource AgFeedbackBannerBrush}"
                         BorderBrush="{StaticResource AgPortBadgeBorderBrush}"
                         BorderThickness="1"
                         CornerRadius="8"
-                        PlaceholderText="Filter loopback services by name, port, or category (auto-focused on launch)..."
-                        TextChanged="OnFilterTextChanged" />
+                        Visibility="{x:Bind views:StatusBrushHelper.BoolToVisibility(ViewModel.HasActionFeedback), Mode=OneWay}">
+                        <Grid ColumnSpacing="8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock
+                                Grid.Column="0"
+                                VerticalAlignment="Center"
+                                Foreground="{StaticResource AgCyanTextBrush}"
+                                Style="{StaticResource CaptionTextBlockStyle}"
+                                Text="{x:Bind ViewModel.ActionFeedbackText, Mode=OneWay}"
+                                TextWrapping="Wrap" />
+                            <Button
+                                Grid.Column="1"
+                                Padding="8,2"
+                                Click="OnDismissFeedbackClick"
+                                Content="Dismiss"
+                                CornerRadius="6"
+                                FontSize="11" />
+                        </Grid>
+                    </Border>
 
-                    <ScrollViewer Grid.Row="3" VerticalScrollBarVisibility="Auto">
+                    <ScrollViewer Grid.Row="4" VerticalScrollBarVisibility="Auto">
                         <ItemsRepeater
                             x:Name="TelemetryRepeater"
                             AutomationProperties.AutomationId="TelemetryItemsRepeater"
@@ -386,15 +445,123 @@
                                                             Style="{StaticResource CaptionTextBlockStyle}"
                                                             Text="{x:Bind Category}" />
                                                     </Border>
+                                                    <Border
+                                                        Padding="6,1"
+                                                        VerticalAlignment="Center"
+                                                        Background="{StaticResource AgWarningBadgeFillBrush}"
+                                                        BorderBrush="{StaticResource AgWarningBadgeBorderBrush}"
+                                                        BorderThickness="1"
+                                                        CornerRadius="6"
+                                                        ToolTipService.ToolTip="This service is bound beyond 127.0.0.1 and may accept LAN connections."
+                                                        Visibility="{x:Bind views:StatusBrushHelper.BoolToVisibility(IsLanExposed), Mode=OneWay}">
+                                                        <TextBlock
+                                                            FontWeight="SemiBold"
+                                                            Foreground="{StaticResource AgWarningTextBrush}"
+                                                            Style="{StaticResource CaptionTextBlockStyle}"
+                                                            Text="{x:Bind LanWarningText, Mode=OneWay}" />
+                                                    </Border>
+                                                    <Border
+                                                        Padding="6,1"
+                                                        VerticalAlignment="Center"
+                                                        Background="{StaticResource AgModelBadgeFillBrush}"
+                                                        BorderBrush="{StaticResource AgModelBadgeBorderBrush}"
+                                                        BorderThickness="1"
+                                                        CornerRadius="6"
+                                                        Visibility="{x:Bind views:StatusBrushHelper.BoolToVisibility(HasModelSummary), Mode=OneWay}">
+                                                        <TextBlock
+                                                            Foreground="{StaticResource AgCyanTextBrush}"
+                                                            Style="{StaticResource CaptionTextBlockStyle}"
+                                                            Text="{x:Bind ModelSummary, Mode=OneWay}" />
+                                                    </Border>
                                                 </StackPanel>
                                                 <TextBlock
                                                     Foreground="{StaticResource AgMutedTextBrush}"
                                                     Style="{StaticResource CaptionTextBlockStyle}"
                                                     Text="{x:Bind Description}" />
-                                                <TextBlock
-                                                    Foreground="#64748B"
-                                                    Style="{StaticResource CaptionTextBlockStyle}"
-                                                    Text="{x:Bind EndpointUrl}" />
+                                                <StackPanel Orientation="Horizontal" Spacing="10">
+                                                    <TextBlock
+                                                        Foreground="#64748B"
+                                                        Style="{StaticResource CaptionTextBlockStyle}"
+                                                        Text="{x:Bind EndpointUrl}" />
+                                                    <TextBlock
+                                                        Foreground="{StaticResource AgIndigoTextBrush}"
+                                                        Style="{StaticResource CaptionTextBlockStyle}"
+                                                        Text="{x:Bind ProcessBadgeText, Mode=OneWay}"
+                                                        Visibility="{x:Bind views:StatusBrushHelper.BoolToVisibility(HasProcessInfo), Mode=OneWay}" />
+                                                </StackPanel>
+                                                <StackPanel
+                                                    Margin="0,4,0,0"
+                                                    Orientation="Horizontal"
+                                                    Spacing="6">
+                                                    <Button
+                                                        Padding="9,3"
+                                                        Background="{StaticResource AgActionFillBrush}"
+                                                        BorderBrush="{StaticResource AgActionBorderBrush}"
+                                                        Click="OnOpenServiceClick"
+                                                        Content="Open"
+                                                        CornerRadius="6"
+                                                        FontSize="12"
+                                                        Foreground="{StaticResource AgCyanTextBrush}"
+                                                        IsEnabled="{x:Bind CanOpenInBrowser, Mode=OneWay}"
+                                                        Tag="{x:Bind}"
+                                                        ToolTipService.ToolTip="Open service in default browser (http://127.0.0.1)"
+                                                        Visibility="{x:Bind views:StatusBrushHelper.BoolToVisibility(SupportsBrowserLaunch), Mode=OneWay}" />
+                                                    <Button
+                                                        Padding="9,3"
+                                                        Background="{StaticResource AgSubtleActionFillBrush}"
+                                                        BorderBrush="{StaticResource AgSubtleActionBorderBrush}"
+                                                        Click="OnCopyServiceUrlClick"
+                                                        Content="Copy URL"
+                                                        CornerRadius="6"
+                                                        FontSize="12"
+                                                        Tag="{x:Bind}" />
+                                                    <Button
+                                                        Padding="9,3"
+                                                        Background="{StaticResource AgActionFillBrush}"
+                                                        BorderBrush="{StaticResource AgActionBorderBrush}"
+                                                        Click="OnStartServiceClick"
+                                                        Content="Start"
+                                                        CornerRadius="6"
+                                                        FontSize="12"
+                                                        IsEnabled="{x:Bind CanStart, Mode=OneWay}"
+                                                        Tag="{x:Bind}"
+                                                        ToolTipService.ToolTip="Launch configured start command (configure via Edit)"
+                                                        Visibility="{x:Bind views:StatusBrushHelper.BoolToVisibility(IsOffline), Mode=OneWay}" />
+                                                    <Button
+                                                        Padding="9,3"
+                                                        Background="{StaticResource AgSubtleActionFillBrush}"
+                                                        BorderBrush="{StaticResource AgSubtleActionBorderBrush}"
+                                                        Click="OnRestartServiceClick"
+                                                        Content="Restart"
+                                                        CornerRadius="6"
+                                                        FontSize="12"
+                                                        IsEnabled="{x:Bind CanRestart, Mode=OneWay}"
+                                                        Tag="{x:Bind}"
+                                                        ToolTipService.ToolTip="Stop running PID and relaunch service"
+                                                        Visibility="{x:Bind views:StatusBrushHelper.BoolToVisibility(IsOnline), Mode=OneWay}" />
+                                                    <Button
+                                                        Padding="9,3"
+                                                        Background="{StaticResource AgDangerFillBrush}"
+                                                        BorderBrush="{StaticResource AgDangerBorderBrush}"
+                                                        Click="OnStopServiceClick"
+                                                        Content="Stop"
+                                                        CornerRadius="6"
+                                                        FontSize="12"
+                                                        Foreground="{StaticResource AgDangerTextBrush}"
+                                                        IsEnabled="{x:Bind CanStop, Mode=OneWay}"
+                                                        Tag="{x:Bind}"
+                                                        ToolTipService.ToolTip="Stop owning process with confirmation"
+                                                        Visibility="{x:Bind views:StatusBrushHelper.BoolToVisibility(IsOnline), Mode=OneWay}" />
+                                                    <Button
+                                                        Padding="9,3"
+                                                        Background="{StaticResource AgSubtleActionFillBrush}"
+                                                        BorderBrush="{StaticResource AgSubtleActionBorderBrush}"
+                                                        Click="OnEditServiceClick"
+                                                        Content="Edit"
+                                                        CornerRadius="6"
+                                                        FontSize="12"
+                                                        Tag="{x:Bind}" />
+                                                </StackPanel>
                                             </StackPanel>
 
                                             <StackPanel
@@ -493,7 +660,7 @@
                                     <TextBlock
                                         Foreground="{StaticResource AgMutedTextBrush}"
                                         Style="{StaticResource CaptionTextBlockStyle}"
-                                        Text="Architecture: Compiled {x:Bind}, x:Load deferred UI subtrees, NativeWindowBridge DPI/titlebar/focus management, CrashAndLifecycleGuard identity detection, and zero-reflection System.Text.Json source generation for Native AOT."
+                                        Text="Architecture: Compiled {x:Bind}, x:Load deferred UI subtrees, Win32 iphlpapi TCP owner lookup, NativeWindowBridge DPI/titlebar/focus, and zero-reflection System.Text.Json source generation for Native AOT."
                                         TextWrapping="Wrap" />
                                 </StackPanel>
                             </StackPanel>
@@ -513,22 +680,22 @@
                                     <TextBlock
                                         Foreground="{StaticResource AgCyanTextBrush}"
                                         Style="{StaticResource BodyStrongTextBlockStyle}"
-                                        Text="2. How to Use Each Control" />
+                                        Text="2. Service Lifecycle &amp; Process Security" />
                                     <TextBlock
                                         Foreground="#E2E8F0"
-                                        Text="• Left Navigation: Switch between Overview (all 8 services), Local AI (:11434, :1234 &amp; :8080), Diagnostics (sorted by online state), and Help &amp; Guide."
+                                        Text="• Open &amp; Copy URL: Launch online HTTP dashboards in your default browser (strictly http://127.0.0.1) or copy any endpoint URL to your clipboard."
                                         TextWrapping="Wrap" />
                                     <TextBlock
                                         Foreground="#E2E8F0"
-                                        Text="• Instant Search Box: Auto-focused at startup—filter by service name, port (e.g. 11434), or category (e.g. Local AI)."
+                                        Text="• Live PID &amp; LAN Exposure Guard: Active ports show their owning process, PID, RAM usage, and bind IP—highlighting an amber LAN badge if bound to 0.0.0.0."
                                         TextWrapping="Wrap" />
                                     <TextBlock
                                         Foreground="#E2E8F0"
-                                        Text="• Refresh Button: Runs parallel loopback TCP/HTTP health probes on 127.0.0.1 and updates host RAM metrics (auto-paused when minimized)."
+                                        Text="• Start / Restart / Stop: Stop or restart processes safely with confirmation dialogs (system PIDs protected), and configure launch commands or custom services via Edit / + Add Service (saved to services.json)."
                                         TextWrapping="Wrap" />
                                     <TextBlock
                                         Foreground="#E2E8F0"
-                                        Text="• Inspector Toggle &amp; Export AOT Snapshot: Lazily loads Runtime Diagnostics via x:Load, shows MSIX package identity + loopback security policy, and exports JSON to %LocalAppData%\WinUI3Starter\Snapshots\snapshot.json."
+                                        Text="• AI Model Readout: Ollama (/api/tags) and LM Studio (/v1/models) cards automatically display loaded model counts and names."
                                         TextWrapping="Wrap" />
                                 </StackPanel>
                             </StackPanel>
@@ -548,10 +715,10 @@
                                     <TextBlock
                                         Foreground="{StaticResource AgCyanTextBrush}"
                                         Style="{StaticResource BodyStrongTextBlockStyle}"
-                                        Text="3. Monitored Loopback Services &amp; CLI Tasks" />
+                                        Text="3. Runtime Diagnostics &amp; CLI Tasks" />
                                     <TextBlock
                                         Foreground="#E2E8F0"
-                                        Text="Services: :11434 Ollama · :1234 LM Studio · :8080 Open WebUI · :8188 ComfyUI · :8000 Local API · :5173 Vite · :3000 Node/Next.js · :5432 PostgreSQL."
+                                        Text="• Runtime Diagnostics (Inspector On): Displays MSIX Package Identity, live app footprint, polling state, AOT snapshot exports with delta diffing, inline JSON preview, Markdown report copy, and one-click Explorer links to Snapshots &amp; Crash Logs."
                                         TextWrapping="Wrap" />
                                     <TextBlock
                                         Foreground="{StaticResource AgMutedTextBrush}"
@@ -567,53 +734,173 @@
                 <Border
                     x:Name="DeferredInspectorPanel"
                     Grid.Column="1"
-                    Width="296"
+                    Width="340"
                     x:Load="{x:Bind ViewModel.IsInspectorVisible, Mode=OneWay}"
                     AutomationProperties.AutomationId="DeferredInspectorPanel"
                     Background="{StaticResource AgCardSurfaceBrush}"
                     BorderBrush="{StaticResource AgCardBorderBrush}"
                     BorderThickness="1"
                     CornerRadius="10">
-                    <StackPanel>
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="2" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
                         <Border
-                            Height="2"
+                            Grid.Row="0"
                             Background="{StaticResource AgAccentGradientBrush}"
                             CornerRadius="10,10,0,0" />
-                        <StackPanel Padding="16" Spacing="12">
-                            <TextBlock
-                                Foreground="{StaticResource AgCyanTextBrush}"
-                                Style="{StaticResource SubtitleTextBlockStyle}"
-                                Text="Runtime Diagnostics" />
-                            <TextBlock
-                                x:Name="IdentityStatusText"
-                                Foreground="#F8FAFC"
-                                Text="{x:Bind ViewModel.PackageIdentitySummary}"
-                                TextWrapping="Wrap" />
-                            <TextBlock
-                                Foreground="{StaticResource AgMutedTextBrush}"
-                                Style="{StaticResource CaptionTextBlockStyle}"
-                                Text="{x:Bind ViewModel.SecurityPolicySummary, Mode=OneWay}"
-                                TextWrapping="Wrap" />
-                            <TextBlock
-                                Foreground="{StaticResource AgMutedTextBrush}"
-                                Style="{StaticResource CaptionTextBlockStyle}"
-                                Text="{x:Bind ViewModel.LastProbeSummary, Mode=OneWay}"
-                                TextWrapping="Wrap" />
-                            <Button
-                                x:Name="ExportSnapshotButton"
-                                AutomationProperties.AutomationId="ExportSnapshotButton"
-                                Background="{StaticResource AgActionFillBrush}"
-                                BorderBrush="{StaticResource AgActionBorderBrush}"
-                                Command="{x:Bind ViewModel.ExportSnapshotCommand}"
-                                Content="Export AOT Snapshot"
-                                CornerRadius="6" />
-                            <TextBlock
-                                Foreground="{StaticResource AgMutedTextBrush}"
-                                Style="{StaticResource CaptionTextBlockStyle}"
-                                Text="{x:Bind ViewModel.SnapshotStatus, Mode=OneWay}"
-                                TextWrapping="Wrap" />
-                        </StackPanel>
-                    </StackPanel>
+                        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                            <StackPanel Padding="16" Spacing="10">
+                                <TextBlock
+                                    Foreground="{StaticResource AgCyanTextBrush}"
+                                    Style="{StaticResource SubtitleTextBlockStyle}"
+                                    Text="Runtime Diagnostics" />
+                                <TextBlock
+                                    x:Name="IdentityStatusText"
+                                    Foreground="#F8FAFC"
+                                    Text="{x:Bind ViewModel.PackageIdentitySummary}"
+                                    TextWrapping="Wrap" />
+                                <TextBlock
+                                    Foreground="{StaticResource AgMutedTextBrush}"
+                                    Style="{StaticResource CaptionTextBlockStyle}"
+                                    Text="{x:Bind ViewModel.SecurityPolicySummary, Mode=OneWay}"
+                                    TextWrapping="Wrap" />
+                                <TextBlock
+                                    Foreground="{StaticResource AgMutedTextBrush}"
+                                    Style="{StaticResource CaptionTextBlockStyle}"
+                                    Text="{x:Bind ViewModel.LastProbeSummary, Mode=OneWay}"
+                                    TextWrapping="Wrap" />
+                                <TextBlock
+                                    Foreground="{StaticResource AgIndigoTextBrush}"
+                                    Style="{StaticResource CaptionTextBlockStyle}"
+                                    Text="{x:Bind ViewModel.AppFootprintSummary, Mode=OneWay}"
+                                    TextWrapping="Wrap" />
+                                <TextBlock
+                                    Foreground="{StaticResource AgMutedTextBrush}"
+                                    Style="{StaticResource CaptionTextBlockStyle}"
+                                    Text="{x:Bind ViewModel.PollingStateSummary, Mode=OneWay}"
+                                    TextWrapping="Wrap" />
+
+                                <Button
+                                    x:Name="ExportSnapshotButton"
+                                    HorizontalAlignment="Stretch"
+                                    AutomationProperties.AutomationId="ExportSnapshotButton"
+                                    Background="{StaticResource AgActionFillBrush}"
+                                    BorderBrush="{StaticResource AgActionBorderBrush}"
+                                    Command="{x:Bind ViewModel.ExportSnapshotCommand}"
+                                    Content="Export AOT Snapshot"
+                                    CornerRadius="6" />
+                                <TextBlock
+                                    Foreground="{StaticResource AgMutedTextBrush}"
+                                    Style="{StaticResource CaptionTextBlockStyle}"
+                                    Text="{x:Bind ViewModel.SnapshotStatus, Mode=OneWay}"
+                                    TextWrapping="Wrap" />
+
+                                <Grid ColumnSpacing="8" RowSpacing="8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+
+                                    <Button
+                                        x:Name="OpenSnapshotsFolderButton"
+                                        Grid.Row="0"
+                                        Grid.Column="0"
+                                        HorizontalAlignment="Stretch"
+                                        AutomationProperties.AutomationId="OpenSnapshotsFolderButton"
+                                        Background="{StaticResource AgSubtleActionFillBrush}"
+                                        BorderBrush="{StaticResource AgSubtleActionBorderBrush}"
+                                        Click="OnOpenSnapshotsFolderClick"
+                                        Content="Open Folder"
+                                        CornerRadius="6"
+                                        FontSize="12" />
+                                    <Button
+                                        x:Name="CopySnapshotButton"
+                                        Grid.Row="0"
+                                        Grid.Column="1"
+                                        HorizontalAlignment="Stretch"
+                                        AutomationProperties.AutomationId="CopySnapshotButton"
+                                        Background="{StaticResource AgSubtleActionFillBrush}"
+                                        BorderBrush="{StaticResource AgSubtleActionBorderBrush}"
+                                        Click="OnCopySnapshotClick"
+                                        Content="Copy JSON"
+                                        CornerRadius="6"
+                                        FontSize="12"
+                                        IsEnabled="{x:Bind ViewModel.HasSnapshotPreview, Mode=OneWay}" />
+                                    <Button
+                                        x:Name="CopyReportButton"
+                                        Grid.Row="1"
+                                        Grid.Column="0"
+                                        HorizontalAlignment="Stretch"
+                                        AutomationProperties.AutomationId="CopyReportButton"
+                                        Background="{StaticResource AgSubtleActionFillBrush}"
+                                        BorderBrush="{StaticResource AgSubtleActionBorderBrush}"
+                                        Click="OnCopyReportClick"
+                                        Content="Copy Report"
+                                        CornerRadius="6"
+                                        FontSize="12" />
+                                    <Button
+                                        x:Name="OpenLogsFolderButton"
+                                        Grid.Row="1"
+                                        Grid.Column="1"
+                                        HorizontalAlignment="Stretch"
+                                        AutomationProperties.AutomationId="OpenLogsFolderButton"
+                                        Background="{StaticResource AgSubtleActionFillBrush}"
+                                        BorderBrush="{StaticResource AgSubtleActionBorderBrush}"
+                                        Click="OnOpenLogsFolderClick"
+                                        Content="Crash Logs"
+                                        CornerRadius="6"
+                                        FontSize="12" />
+                                </Grid>
+
+                                <Border
+                                    Padding="10,8"
+                                    Background="{StaticResource AgSearchSurfaceBrush}"
+                                    BorderBrush="{StaticResource AgPortBadgeBorderBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="8"
+                                    Visibility="{x:Bind views:StatusBrushHelper.BoolToVisibility(ViewModel.HasSnapshotDiff), Mode=OneWay}">
+                                    <StackPanel Spacing="4">
+                                        <TextBlock
+                                            Foreground="{StaticResource AgCyanTextBrush}"
+                                            Style="{StaticResource CaptionTextBlockStyle}"
+                                            Text="Delta vs Previous Snapshot" />
+                                        <TextBlock
+                                            Foreground="#E2E8F0"
+                                            Style="{StaticResource CaptionTextBlockStyle}"
+                                            Text="{x:Bind ViewModel.SnapshotDiffSummary, Mode=OneWay}"
+                                            TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </Border>
+
+                                <StackPanel
+                                    Spacing="4"
+                                    Visibility="{x:Bind views:StatusBrushHelper.BoolToVisibility(ViewModel.HasSnapshotPreview), Mode=OneWay}">
+                                    <TextBlock
+                                        Foreground="{StaticResource AgCyanTextBrush}"
+                                        Style="{StaticResource CaptionTextBlockStyle}"
+                                        Text="Snapshot Preview (UTF-8)" />
+                                    <TextBox
+                                        x:Name="SnapshotPreviewBox"
+                                        MaxHeight="210"
+                                        AcceptsReturn="True"
+                                        Background="{StaticResource AgSearchSurfaceBrush}"
+                                        BorderBrush="{StaticResource AgSubtleActionBorderBrush}"
+                                        FontFamily="Cascadia Mono, Consolas"
+                                        FontSize="11"
+                                        IsReadOnly="True"
+                                        ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                                        ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                        Text="{x:Bind ViewModel.LastSnapshotJson, Mode=OneWay}" />
+                                </StackPanel>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </Grid>
                 </Border>
             </Grid>
         </NavigationView>

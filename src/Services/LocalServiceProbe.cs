@@ -6,6 +6,7 @@ using System.Net;
 using System.Net.Http;
 using System.Net.Sockets;
 using System.Runtime.InteropServices;
+using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using WinUI3Starter.Models;
@@ -26,20 +27,41 @@ namespace WinUI3Starter.Services
                 new("local-api", "Local API Backend", 8000, "Backend", "/health", "FastAPI / Uvicorn / local REST API server"),
                 new("vite-dev", "Vite Dev Server", 5173, "Frontend", "/", "Modern frontend HMR development server"),
                 new("node-dev", "Next.js / Node Dev Server", 3000, "Frontend", "/", "Full-stack local web development server"),
-                new("postgres", "PostgreSQL Local", 5432, "Database", "/", "Local relational database TCP listener")
+                new("postgres", "PostgreSQL Local", 5432, "Database", "/", "Local relational database TCP listener", SupportsBrowserLaunch: false)
             };
 
-        public static Task<ServiceProbeResult[]> ProbeAllAsync(
+        public static async Task<ServiceProbeResult[]> ProbeAllAsync(
             IReadOnlyList<ServiceEndpointConfig> endpoints,
             CancellationToken cancellationToken)
         {
             ArgumentNullException.ThrowIfNull(endpoints);
-            var tasks = endpoints.Select(endpoint => ProbeSingleAsync(endpoint, cancellationToken));
-            return Task.WhenAll(tasks);
+
+            Dictionary<int, TcpPortOwnership> tcpOwners;
+            try
+            {
+                tcpOwners = await Task.Run(TcpProcessInspector.GetListeningPorts, cancellationToken).ConfigureAwait(false);
+            }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
+            catch
+            {
+                tcpOwners = new Dictionary<int, TcpPortOwnership>();
+            }
+
+            var tasks = endpoints.Select(endpoint =>
+            {
+                tcpOwners.TryGetValue(endpoint.Port, out var owner);
+                return ProbeSingleAsync(endpoint, owner, cancellationToken);
+            });
+
+            return await Task.WhenAll(tasks).ConfigureAwait(false);
         }
 
         public static async Task<ServiceProbeResult> ProbeSingleAsync(
             ServiceEndpointConfig endpoint,
+            TcpPortOwnership? owner,
             CancellationToken cancellationToken)
         {
             ArgumentNullException.ThrowIfNull(endpoint);
@@ -81,12 +103,26 @@ namespace WinUI3Starter.Services
                 using var response = await s_httpClient.GetAsync(uri, HttpCompletionOption.ResponseHeadersRead, httpCts.Token).ConfigureAwait(false);
                 sw.Stop();
                 long ms = Math.Max(1, sw.ElapsedMilliseconds);
+
+                string? modelSummary = null;
+                if (response.IsSuccessStatusCode && IsModelDiscoveryPath(endpoint.NormalizedHealthPath))
+                {
+                    modelSummary = await TryReadModelSummaryAsync(endpoint.NormalizedHealthPath, response, httpCts.Token).ConfigureAwait(false);
+                }
+
                 return new ServiceProbeResult(
                     IsOnline: true,
                     StatusLabel: "Online",
                     LatencyLabel: $"{ms} ms",
                     DetailText: $"HTTP {(int)response.StatusCode} via loopback",
-                    LatencyMs: ms);
+                    LatencyMs: ms,
+                    Pid: owner?.Pid,
+                    ProcessName: owner?.ProcessName,
+                    ExecutablePath: owner?.ExecutablePath,
+                    ProcessMemoryMb: owner?.WorkingSetMb,
+                    BindAddress: owner?.BindAddress,
+                    IsLanExposed: owner?.IsLanExposed ?? false,
+                    ModelSummary: modelSummary);
             }
             catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
             {
@@ -101,9 +137,92 @@ namespace WinUI3Starter.Services
                     StatusLabel: "Online (TCP)",
                     LatencyLabel: $"{ms} ms",
                     DetailText: "TCP port open on 127.0.0.1",
-                    LatencyMs: ms);
+                    LatencyMs: ms,
+                    Pid: owner?.Pid,
+                    ProcessName: owner?.ProcessName,
+                    ExecutablePath: owner?.ExecutablePath,
+                    ProcessMemoryMb: owner?.WorkingSetMb,
+                    BindAddress: owner?.BindAddress,
+                    IsLanExposed: owner?.IsLanExposed ?? false);
             }
         }
+
+        private static bool IsModelDiscoveryPath(string normalizedPath) =>
+            string.Equals(normalizedPath, "/api/tags", StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(normalizedPath, "/v1/models", StringComparison.OrdinalIgnoreCase);
+
+        private static async Task<string?> TryReadModelSummaryAsync(
+            string normalizedPath,
+            HttpResponseMessage response,
+            CancellationToken cancellationToken)
+        {
+            try
+            {
+                if (response.Content.Headers.ContentLength is > 262_144)
+                {
+                    return null;
+                }
+
+                string json = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
+                if (string.IsNullOrWhiteSpace(json))
+                {
+                    return null;
+                }
+
+                if (string.Equals(normalizedPath, "/api/tags", StringComparison.OrdinalIgnoreCase))
+                {
+                    var parsed = JsonSerializer.Deserialize(json, WorkstationJsonContext.Relaxed.OllamaTagsResponse);
+                    var names = parsed?.Models?
+                        .Select(m => m.Name ?? m.Model)
+                        .Where(n => !string.IsNullOrWhiteSpace(n))
+                        .Cast<string>()
+                        .ToList();
+
+                    return FormatModelSummary(names);
+                }
+
+                if (string.Equals(normalizedPath, "/v1/models", StringComparison.OrdinalIgnoreCase))
+                {
+                    var parsed = JsonSerializer.Deserialize(json, WorkstationJsonContext.Relaxed.OpenAiModelsResponse);
+                    var names = parsed?.Data?
+                        .Select(m => m.Id)
+                        .Where(n => !string.IsNullOrWhiteSpace(n))
+                        .Cast<string>()
+                        .ToList();
+
+                    return FormatModelSummary(names);
+                }
+            }
+            catch
+            {
+                // Best-effort metadata inspection; ignore malformed payloads or timeouts
+            }
+
+            return null;
+        }
+
+        private static string? FormatModelSummary(List<string>? names)
+        {
+            if (names is null)
+            {
+                return null;
+            }
+
+            if (names.Count == 0)
+            {
+                return "0 models loaded";
+            }
+
+            if (names.Count == 1)
+            {
+                return $"1 model: {TruncateModelName(names[0])}";
+            }
+
+            return $"{names.Count} models ({TruncateModelName(names[0])}, +{names.Count - 1})";
+        }
+
+        private static string TruncateModelName(string name) =>
+            name.Length <= 26 ? name : name[..23] + "...";
 
         public static unsafe string GetHostMemorySummary()
         {
